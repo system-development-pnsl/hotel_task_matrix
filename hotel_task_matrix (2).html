@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Property — Task Automation Matrix</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px}
+  a{color:inherit}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+  /* Layout */
+  .page{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  .header{margin-bottom:20px}
+  .header h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .header h1 i{font-size:18px;color:#534AB7}
+  .header p{font-size:12px;color:#666;margin-top:4px;line-height:1.5}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .stat{background:#fff;border:0.5px solid #e0e0de;border-radius:10px;padding:12px 14px;text-align:center}
+  .stat .n{font-size:24px;font-weight:600;color:#1a1a1a}
+  .stat .l{font-size:11px;color:#888;margin-top:3px}
+
+  /* Controls */
+  .controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+  .search-wrap{flex:1;min-width:200px;position:relative}
+  .search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#aaa;font-size:15px;pointer-events:none}
+  #searchInput{width:100%;padding:7px 10px 7px 30px;border:0.5px solid #ccc;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;outline:none}
+  #searchInput:focus{border-color:#534AB7}
+  #viewSelect{padding:7px 10px;border:0.5px solid #ccc;border-radius:8px;font-size:12px;background:#fff;color:#1a1a1a;cursor:pointer;outline:none}
+  .clear-btn{padding:7px 12px;font-size:12px;border:0.5px solid #ccc;border-radius:8px;background:#fff;color:#666;cursor:pointer;white-space:nowrap}
+  .clear-btn:hover{background:#f0f0ee}
+
+  /* Dept tabs */
+  .dept-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+  .dtab{padding:5px 13px;font-size:12px;border-radius:20px;cursor:pointer;white-space:nowrap;border:0.5px solid #ccc;background:#fff;color:#666;transition:all .15s;font-family:inherit}
+  .dtab:hover{border-color:#999;color:#1a1a1a}
+  .dtab.active{color:#fff;border-color:transparent}
+
+  /* Dept group label */
+  .dept-label{font-size:13px;font-weight:600;margin:20px 0 8px;padding-bottom:7px;border-bottom:1px solid #e0e0de;display:flex;align-items:center;gap:8px}
+  .dept-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+
+  /* Role card */
+  .role-card{background:#fff;border:0.5px solid #e0e0de;border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .role-header{padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;transition:background .1s}
+  .role-header:hover{background:#f9f9f8}
+  .role-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .role-icon i{font-size:15px}
+  .role-title{flex:1;min-width:0}
+  .role-title strong{font-size:14px;font-weight:600;display:block}
+  .role-title span{font-size:11px;color:#888}
+  .sys-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:280px}
+  .sys-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;white-space:nowrap;border:0.5px solid transparent}
+  .more-badge{font-size:10px;padding:2px 7px;border-radius:10px;background:#f0f0ee;color:#888}
+  .chevron{font-size:15px;color:#aaa;transition:transform .2s;flex-shrink:0;margin-left:4px}
+  .chevron.open{transform:rotate(180deg)}
+
+  /* Role body */
+  .role-body{display:none;border-top:0.5px solid #e8e8e6}
+  .role-body.open{display:block}
+
+  /* Systems section */
+  .sys-section{padding:10px 14px 8px;border-bottom:0.5px solid #e8e8e6;background:#fafaf8}
+  .section-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .section-label.sys-lbl{color:#5F5E5A}
+  .section-label.manual-lbl{color:#633806}
+  .section-label.digital-lbl{color:#0C447C}
+  .sys-list{display:flex;flex-wrap:wrap;gap:5px}
+  .sys-full-badge{font-size:11px;padding:3px 9px;border-radius:10px;font-weight:500;border:0.5px solid transparent}
+
+  /* Task columns */
+  .task-cols{display:grid;gap:0}
+  .task-cols.both{grid-template-columns:1fr 1fr}
+  .task-cols.single{grid-template-columns:1fr}
+  .task-col{padding:10px 14px}
+  .task-col.manual-col{border-right:0.5px solid #e8e8e6}
+  .task-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+  .task-item{padding:7px 9px;border-radius:8px;font-size:12px;line-height:1.5;display:flex;align-items:flex-start;gap:7px}
+  .task-item i{font-size:11px;flex-shrink:0;margin-top:2px}
+  .task-item.manual{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+  .task-item.digital{background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB}
+
+  /* Action row */
+  .action-row{padding:8px 14px;border-top:0.5px solid #e8e8e6;display:flex;gap:8px;background:#fafaf8}
+  .action-btn{padding:5px 12px;font-size:12px;border:0.5px solid #ccc;border-radius:8px;background:#fff;color:#555;cursor:pointer;font-family:inherit;transition:all .15s}
+  .action-btn:hover{background:#f0f0ee;border-color:#999}
+
+  /* Empty state */
+  .empty{text-align:center;padding:3rem;color:#aaa;font-size:14px}
+
+  /* Print */
+  @media print{
+    body{background:#fff}
+    .controls,.dept-tabs,.action-row{display:none!important}
+    .role-body{display:block!important}
+    .task-cols.both{grid-template-columns:1fr 1fr}
+  }
+
+  /* Responsive */
+  @media(max-width:700px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .task-cols.both{grid-template-columns:1fr}
+    .task-col.manual-col{border-right:none;border-bottom:0.5px solid #e8e8e6}
+    .sys-badges{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1><i class="ti ti-building-skyscraper"></i> Property-wide task automation matrix</h1>
+    <p>170 rooms &middot; mixed hotel &amp; residential &middot; short &amp; long stay &middot; 1 F&amp;B outlet &middot; in-room kitchens &middot; 2&ndash;3BR suites</p>
+    <p style="margin-top:3px">Current systems: <strong>Cloudbeds PMS</strong> &middot; <strong>QuickBooks</strong> &middot; <strong>POSTER POS</strong> &middot; <strong>Coral HR</strong> &middot; <strong>Google Workspace</strong> &middot; <strong>OTA Extranets</strong></p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="stat-staff">—</div><div class="l">Total staff positions</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">Departments</div></div>
+    <div class="stat"><div class="n" id="stat-manual">—</div><div class="l">Manual tasks mapped</div></div>
+    <div class="stat"><div class="n" id="stat-digital">—</div><div class="l">Digital features</div></div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="searchInput" placeholder="Search roles, tasks, systems…">
+    </div>
+    <select id="viewSelect">
+      <option value="both">Show both</option>
+      <option value="manual">Manual tasks only</option>
+      <option value="digital">Digital features only</option>
+    </select>
+    <button class="clear-btn" onclick="clearSearch()"><i class="ti ti-x" style="font-size:11px;margin-right:3px"></i>Clear</button>
+    <button class="clear-btn" onclick="expandAll()">Expand all</button>
+    <button class="clear-btn" onclick="collapseAll()">Collapse all</button>
+  </div>
+
+  <div class="dept-tabs" id="deptTabs"></div>
+  <div id="main"></div>
+
+</div>
+
+<script>
+const SYSTEMS = {
+  cloudbeds:  { label:"Cloudbeds PMS",      color:"#185FA5", bg:"#E6F1FB" },
+  quickbooks: { label:"QuickBooks",          color:"#3B6D11", bg:"#EAF3DE" },
+  poster:     { label:"POSTER POS",          color:"#854F0B", bg:"#FAEEDA" },
+  coral:      { label:"Coral HR",            color:"#993556", bg:"#FBEAF0" },
+  google:     { label:"Google Workspace",    color:"#993C1D", bg:"#FAECE7" },
+  ota:        { label:"OTA Extranets",        color:"#534AB7", bg:"#EEEDFE" },
+  excel:      { label:"Excel / Sheets",      color:"#27500A", bg:"#EAF3DE" },
+  whatsapp:   { label:"WhatsApp",            color:"#0F6E56", bg:"#E1F5EE" },
+  paper:      { label:"Paper / Manual",      color:"#5F5E5A", bg:"#F1EFE8" },
+};
+
+const DEPT_META = {
+  exec:  { label:"Executive Office",    color:"#26215C", bg:"#EEEDFE" },
+  sales: { label:"Sales & Marketing",   color:"#534AB7", bg:"#EEEDFE" },
+  fo:    { label:"Front Office",        color:"#185FA5", bg:"#E6F1FB" },
+  fin:   { label:"Finance & IT",        color:"#3B6D11", bg:"#EAF3DE" },
+  hk:    { label:"Housekeeping",        color:"#0F6E56", bg:"#E1F5EE" },
+  eng:   { label:"Maintenance / Eng.",  color:"#5F5E5A", bg:"#F1EFE8" },
+  sec:   { label:"Security",            color:"#993C1D", bg:"#FAECE7" },
+  fb:    { label:"Food & Beverage",     color:"#854F0B", bg:"#FAEEDA" },
+  hr:    { label:"Human Resources",     color:"#993556", bg:"#FBEAF0" },
+};
+
+const DEPT_ORDER = ["exec","sales","fo","fin","hk","eng","sec","fb","hr"];
+
+const ALL_ROLES = [
+  // EXECUTIVE OFFICE
+  { dept:"exec", title:"General Manager", count:1,
+    systems:["cloudbeds","quickbooks","google","whatsapp","paper"],
+    manual:[
+      "Collect daily reports from each HOD via WhatsApp messages and email — manually consolidate into a summary",
+      "Review occupancy, revenue and maintenance status from separate systems (Cloudbeds, QuickBooks, Google Sheets) with no single view",
+      "Coordinate VIP arrivals by phone chain across Front Office, Housekeeping and F&B",
+      "Review and sign paper purchase orders, leave forms, disciplinary notices and expense claims",
+      "Attend HOD meetings with printed reports — data may be hours old by meeting time",
+      "Track unit owner complaints and billing disputes via email threads with no central log",
+      "Monitor service provider SLAs (scent systems, internet, landscaping, pest control) from paper contracts",
+      "Manual approval chain for capex and opex spending across departments",
+      "Review Google Sheets budget vs actual compiled manually by Finance each month",
+    ],
+    digital:[
+      "GM executive dashboard: live occupancy, revenue, maintenance open items, guest scores, HR alerts — one screen",
+      "VIP arrival command: one trigger auto-notifies all relevant departments simultaneously",
+      "Digital approval inbox: POs, leave, expenses, disciplinary — approve from any device with full audit trail",
+      "HOD digital meeting board: live data pulled directly into agenda, action items tracked to completion",
+      "Unit owner portal: billing history, complaints, payment status — searchable, no more email chains",
+      "Service provider contract register: SLA terms, renewal dates, performance log, auto-expiry alerts",
+      "Cross-department budget tracker: spending vs budget by dept, updated in real time",
+    ]},
+
+  { dept:"exec", title:"Systems Development Specialist", count:1,
+    systems:["google","excel","paper","whatsapp"],
+    manual:[
+      "Document system requirements in Word or Google Docs — versions shared via email, no change tracking",
+      "Track development tasks and bugs in a personal spreadsheet or WhatsApp thread",
+      "Manual UAT (user acceptance testing) sign-off on paper or email chain",
+      "Update system user guides in Word, print or email to departments",
+      "Collect system issues from staff verbally or via WhatsApp — no structured ticketing",
+      "Coordinate integrations between Cloudbeds, QuickBooks, POSTER, Coral manually",
+      "Track data migration tasks and system go-live checklists on Excel",
+    ],
+    digital:[
+      "Internal project tracker: features, bugs, sprints, owner, status — shared with GM and HODs",
+      "Digital UAT sign-off forms with test cases, pass/fail results, approver signature",
+      "Living system documentation wiki: version-controlled, searchable, accessible to all staff",
+      "IT helpdesk ticketing: staff submit issues digitally, assigned, tracked to resolution",
+      "Integration status dashboard: Cloudbeds ↔ QuickBooks ↔ POSTER ↔ Coral — sync health monitoring",
+      "Go-live checklist templates per module: pre-launch, launch-day, post-launch tasks",
+    ]},
+
+  { dept:"exec", title:"Executive Assistant to GM", count:1,
+    systems:["google","paper","excel"],
+    manual:[
+      "Manage GM calendar in Google Calendar — meeting conflicts resolved manually",
+      "Prepare and print meeting agendas, take handwritten minutes, type up and email",
+      "Track action items from meetings in a personal notebook or spreadsheet",
+      "Coordinate travel arrangements via email/phone — no central booking log",
+      "Handle correspondence: sort, print, scan and file physical mail",
+      "Compile GM monthly report from data gathered by phone and email from each HOD",
+      "Manage confidential personnel and contract documents in physical folders",
+      "Prepare board/owner presentation decks in PowerPoint manually assembled",
+    ],
+    digital:[
+      "Shared GM calendar with automated meeting prep reminders and agenda templates",
+      "Digital meeting minutes: structured template, action items assigned with due dates and owners",
+      "Action item tracker: every meeting → tasks → responsible person → due date → status",
+      "Travel and logistics log: bookings, confirmation numbers, costs — centrally accessible",
+      "Digital correspondence log: inbound, outbound, status, filing — no paper",
+      "GM monthly report auto-assembled from department module outputs — EA reviews and publishes",
+      "Secure document vault: contracts, board papers, confidential HR — access-controlled",
+    ]},
+
+  // SALES & MARKETING
+  { dept:"sales", title:"Senior Sales Manager", count:1,
+    systems:["cloudbeds","excel","google","whatsapp","paper"],
+    manual:[
+      "Manage corporate account list in Excel — shared via email, version conflicts common",
+      "Log sales calls and meetings in personal notebook — not visible to team",
+      "Prepare proposals in Word, send by email, no open/view tracking",
+      "Track long-stay and residential lease pipeline in a spreadsheet manually updated",
+      "Coordinate with Front Office on long-stay arrivals by phone or WhatsApp",
+      "Monitor competitor rates by manually checking OTA platforms and calling front desk",
+      "Forecast revenue in Excel — manually compiled from Cloudbeds exports and sales pipeline",
+      "Negotiate corporate rates via email — final terms in Word contract, filed physically",
+      "Follow up lease renewals by scanning paper contract expiry dates in a folder",
+    ],
+    digital:[
+      "CRM: corporate accounts, contacts, deal stages, next actions — shared, real-time",
+      "Proposal builder with delivery tracking: sent → opened → viewed → signed",
+      "Long-stay / residential lease pipeline: expiry alerts 90/60/30 days, renewal workflow",
+      "Revenue forecast dashboard: live pipeline + Cloudbeds bookings + historical actuals",
+      "Competitor rate intelligence: OTA rate tracker updated daily",
+      "Corporate rate agreement digital library: terms, validity, room type entitlements",
+      "FO integration: approved long-stay arrivals auto-briefed to Front Office and Housekeeping",
+    ]},
+
+  { dept:"sales", title:"Sales Executive", count:1,
+    systems:["excel","google","whatsapp","paper"],
+    manual:[
+      "Prospect list maintained in a personal Excel file — not shared with team",
+      "Cold call log in personal notebook — activity not visible to manager",
+      "Site visits scheduled via personal Google Calendar — no team visibility",
+      "Follow-up reminders set as phone alarms — not tracked in any system",
+      "Update manager on pipeline via verbal briefing or WhatsApp — no structured reporting",
+      "Coordinate room show-arounds by calling FO manually each time",
+      "Submit weekly sales report by typing into a Word template and emailing",
+    ],
+    digital:[
+      "Shared CRM: all prospects, call logs, emails, follow-up dates — visible to manager",
+      "Activity dashboard: calls made, visits completed, proposals sent — weekly auto-summary",
+      "Site visit scheduler integrated with FO: room inspection slots auto-confirmed",
+      "Weekly sales report auto-generated from CRM activity data — reviewed not re-typed",
+      "Pipeline board: lead → qualified → proposal → negotiation → closed",
+    ]},
+
+  { dept:"sales", title:"E-Commerce Manager", count:1,
+    systems:["cloudbeds","ota","google","excel","paper"],
+    manual:[
+      "Update room rates and availability on each OTA extranet manually — Booking.com, Agoda, Expedia etc.",
+      "Check rate parity by manually visiting each OTA site and comparing",
+      "Update Cloudbeds channel manager settings manually when promotions change",
+      "Monitor OTA review scores by logging into each platform separately",
+      "Track direct booking conversion from Google Analytics — separate from OTA data",
+      "Compile monthly OTA performance report manually from each platform export",
+      "Respond to guest reviews on each OTA individually, no template library",
+      "Monitor competitor pricing manually on OTA sites",
+    ],
+    digital:[
+      "Central rate management: update rates/restrictions once → syncs to all OTAs via Cloudbeds channel manager",
+      "Rate parity monitor: automated daily check across all OTAs with alert on disparity",
+      "OTA performance dashboard: pickup, reviews, ranking, revenue — all platforms in one view",
+      "Review management hub: all guest reviews in one inbox with response templates and brand tone guide",
+      "Direct vs OTA booking mix tracker with cost-of-acquisition analysis",
+      "Competitor rate intelligence: daily rate scraping for compset — visualised as a chart",
+    ]},
+
+  { dept:"sales", title:"Marketing Executive", count:1,
+    systems:["google","excel","whatsapp","paper"],
+    manual:[
+      "Social media posts drafted in Google Docs, approved via WhatsApp, posted manually per platform",
+      "Content calendar maintained in a Google Sheet — updated manually",
+      "Email campaigns built in a third-party tool, list managed separately in Excel",
+      "Track campaign performance by logging into each platform separately — Google Analytics, Meta, etc.",
+      "Coordinate with graphic designer via WhatsApp for asset approvals",
+      "Monitor brand mentions by manually searching Google and social platforms",
+      "Brief copywriting and photography jobs via WhatsApp message — no formal brief",
+    ],
+    digital:[
+      "Content calendar: posts scheduled, assigned, approved in one platform — no WhatsApp approval chain",
+      "Campaign dashboard: all channel performance (social, email, paid) in one view",
+      "Email marketing list synced from Cloudbeds guest database — segmented by stay type",
+      "Asset management library: all photos, logos, graphics organised and accessible to team",
+      "Creative brief form: photography, copy, design jobs submitted with specs, deadline, reference",
+      "Brand mention monitor: auto-alerts for property name across web and social",
+    ]},
+
+  { dept:"sales", title:"Graphic Designer", count:1,
+    systems:["google","whatsapp","paper"],
+    manual:[
+      "Receive design briefs via WhatsApp or verbal — requirements unclear, multiple revisions",
+      "Store design files locally on personal laptop — no shared asset library",
+      "Send design proofs via WhatsApp — feedback scattered across chat threads",
+      "Manually export and resize assets for each platform (OTA banners, social, print)",
+      "Track design request status in personal notes — no shared visibility",
+      "No versioning — difficult to retrieve old artwork or previous campaign materials",
+    ],
+    digital:[
+      "Digital design brief form: dimensions, channel, deadline, reference images, brand guidelines link",
+      "Shared asset library: all approved artwork organised by campaign, channel, year",
+      "Design review workflow: proof uploaded, stakeholder comments on specific areas, approval sign-off",
+      "Asset export presets: one file → auto-export to all required platform sizes",
+      "Design request tracker: brief → in progress → review → approved → delivered",
+    ]},
+
+  { dept:"sales", title:"Reservation Officer", count:1,
+    systems:["cloudbeds","ota","google","paper"],
+    manual:[
+      "Receive reservation requests by phone, email and OTA — manually enter each into Cloudbeds",
+      "Check availability manually in Cloudbeds before confirming to guest",
+      "Send confirmation emails by copy-pasting template in Gmail",
+      "Track special requests (early check-in, cot, dietary) in a notebook — not linked to booking",
+      "Update Cloudbeds manually when OTA bookings arrive if channel manager delays",
+      "Process modification and cancellation requests via email — manually update in Cloudbeds",
+      "Prepare daily arrival list from Cloudbeds and print for Front Office",
+      "Chase prepayments and deposits via phone and email — no automated reminders",
+      "Handle OTA rate queries by logging into each extranet separately",
+    ],
+    digital:[
+      "Unified reservation inbox: all channels (phone, email, OTAs) centralised in Cloudbeds with auto-entry",
+      "Special requests linked directly to booking in Cloudbeds — visible to FO and Housekeeping at check-in",
+      "Automated confirmation email triggered on booking — customised by room type and stay length",
+      "Modification/cancellation workflow: request → update → confirmation sent → audit trail",
+      "Digital arrival briefing auto-generated daily: arrivals, special requests, VIPs, long-stay notes",
+      "Prepayment tracker: auto-reminder sent to guest and reservation team on pending deposits",
+    ]},
+
+  // FRONT OFFICE
+  { dept:"fo", title:"Front Office Manager", count:1,
+    systems:["cloudbeds","excel","google","whatsapp","paper"],
+    manual:[
+      "Compile daily FO performance report manually from Cloudbeds exports and paper logs",
+      "Monitor room status from Cloudbeds — cross-reference with housekeeping paper reports",
+      "Coordinate VIP arrivals by calling HK, F&B and Maintenance individually",
+      "Approve rate changes and discounts via phone or WhatsApp — no formal log",
+      "Review guest complaints from paper log or verbal briefing — no tracking system",
+      "Prepare FO staff schedule on Excel or paper — changes communicated via WhatsApp",
+      "Track long-stay guest contract details in a separate Excel file",
+      "Follow up on outstanding room charges with Finance via email",
+    ],
+    digital:[
+      "FO manager dashboard: live occupancy, arrivals, departures, room status, open complaints",
+      "VIP arrival trigger: one action notifies HK, F&B and Maintenance simultaneously with requirements",
+      "Rate change approval log: who approved, what rate, for which booking — full audit trail",
+      "Guest complaint tracker: open, in progress, resolved — with resolution time KPI",
+      "Digital staff scheduling with labour cost visibility and shift conflict alerts",
+      "Long-stay guest profile: Cloudbeds-linked — contract dates, rates, renewal alerts, preferences",
+    ]},
+
+  { dept:"fo", title:"Front Office Supervisor", count:1,
+    systems:["cloudbeds","paper","whatsapp"],
+    manual:[
+      "Brief shift team verbally — no written handover record",
+      "Monitor room status from Cloudbeds and relay updates to housekeeping by phone",
+      "Handle guest complaints at desk — resolve verbally, rarely logged",
+      "Check float and cash drawer manually at start and end of shift",
+      "Print shift summary report from Cloudbeds — file physically",
+      "Assign front desk tasks to receptionists verbally",
+      "Escalate issues to FOM via WhatsApp message",
+    ],
+    digital:[
+      "Digital shift handover: open issues, room status, VIP notes, outstanding tasks — passed to next shift",
+      "Complaint log: front desk entry → assigned → resolved → guest notified",
+      "Float reconciliation form: opening/closing count, discrepancies flagged to Finance",
+      "Shift task board: receptionists see assigned tasks and update status in real time",
+      "Escalation tracker: issues raised → acknowledged → resolved with time stamps",
+    ]},
+
+  { dept:"fo", title:"Receptionist (Day Shift)", count:2,
+    systems:["cloudbeds","paper","whatsapp"],
+    manual:[
+      "Print paper registration cards — guest fills in by hand at check-in",
+      "Manually enter guest details into Cloudbeds if not pre-populated from booking",
+      "Key card issue and return logged on paper logbook",
+      "Guest requests written on notepad — relayed to relevant dept by phone or WhatsApp",
+      "Parcel/mail/courier received — entry in physical register, guest notified by phone",
+      "Lost & found handed in at desk — logged on paper, stored in back office",
+      "Bill queries explained verbally — no digital record of discussion",
+      "Wake-up call list on paper — manually set on phone system each night",
+      "Long-stay guests: billing queries cross-checked manually between Cloudbeds and physical invoices",
+    ],
+    digital:[
+      "Digital pre-arrival check-in form emailed to guest — arrives pre-populated in Cloudbeds",
+      "Key card issuance log with guest, room, date/time — searchable",
+      "Guest request digital intake: type, room, priority — auto-routed to relevant department",
+      "Parcel/mail digital log: photo of item, guest notified via automated message",
+      "Lost & found digital entry linked to room and guest profile",
+      "Bill query ticket: raised at desk, Finance notified, resolution logged",
+      "Wake-up call scheduler in Cloudbeds — triggered automatically",
+    ]},
+
+  { dept:"fo", title:"Night Auditor", count:2,
+    systems:["cloudbeds","poster","ota","paper","google"],
+    manual:[
+      "Run Cloudbeds night audit process — manually review exceptions line by line",
+      "Reconcile POSTER POS F&B charges posted to room against Cloudbeds folios manually",
+      "Balance cash, credit card and room charge payments — count physically, record on paper",
+      "Print end-of-day reports from Cloudbeds — file physically, email PDF to FOM and Finance",
+      "Investigate no-shows: contact OTA extranets individually to confirm cancellation policy",
+      "Check next-day arrivals and flag special requests on printed arrival sheet",
+      "Manually post outstanding room charges that were not auto-posted by Cloudbeds",
+      "Record any incidents during night shift in paper logbook",
+    ],
+    digital:[
+      "Automated night audit exception report: only flagged discrepancies need human review",
+      "POS-to-PMS charge reconciliation: POSTER charges auto-reconciled against Cloudbeds folios",
+      "Payment balance report auto-generated: variances highlighted with drill-down",
+      "End-of-day report auto-published to Finance and FOM dashboard — no printing",
+      "No-show workflow: OTA policy auto-retrieved, charge applied, confirmation sent",
+      "Next-day arrival briefing auto-generated with special requests, VIP flags, long-stay notes",
+      "Incident report form: time, location, description, staff on duty, actions taken — digital",
+    ]},
+
+  { dept:"fo", title:"Guest Relation Officer", count:1,
+    systems:["cloudbeds","excel","whatsapp","paper"],
+    manual:[
+      "Welcome long-stay and residential guests manually — no brief on preferences from system",
+      "Collect feedback verbally or on paper feedback forms — rarely entered into a system",
+      "Track special occasions (birthdays, anniversaries) in personal notes or Excel",
+      "Coordinate amenity deliveries (welcome fruit, flowers) via phone/WhatsApp to HK",
+      "Follow up on guest complaints via phone — outcomes not formally recorded",
+      "Manage long-stay resident service requests (maintenance, cleaning schedule) manually",
+      "Compile monthly guest satisfaction summary from paper forms by hand",
+    ],
+    digital:[
+      "Guest profile in Cloudbeds: preferences, occasions, stay history, complaint history",
+      "Digital feedback form: QR on room card → auto-analysed → alerts on low scores",
+      "Special occasion tracker: auto-triggers amenity order and room personalisation task",
+      "Amenity delivery request: digital → auto-assigned to HK with confirmation",
+      "Complaint resolution tracker: raised → assigned → resolved → guest notified",
+      "Resident services dashboard: cleaning schedule, maintenance history, requests log per unit",
+      "Monthly satisfaction report auto-generated from feedback submissions",
+    ]},
+
+  { dept:"fo", title:"Chinese Guest Relation", count:1,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Assist Chinese-speaking guests — translate verbally, no record of requests made",
+      "Handle WeChat/messaging app communications outside of property systems",
+      "Brief housekeeping on Chinese guest preferences via WhatsApp message",
+      "Coordinate Chinese New Year and cultural event preferences manually",
+      "Manage Chinese corporate account guests — track preferences in personal notes",
+    ],
+    digital:[
+      "Bilingual guest profile: Mandarin/English preferences recorded in Cloudbeds",
+      "In-app communication log: all WeChat/messaging interactions linked to guest profile",
+      "Preference brief auto-delivered to HK and F&B before arrival",
+      "Cultural occasion tracker: CNY, Mid-Autumn etc. — auto-prompts for personalised touches",
+    ]},
+
+  { dept:"fo", title:"Driver & Messenger", count:2,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Airport transfer schedule received via WhatsApp or printed sheet — updated manually",
+      "Mileage and fuel log maintained on paper in vehicle logbook",
+      "Errand log (bank runs, post office, courier) written in notebook",
+      "Vehicle inspection checklist done verbally or on paper monthly",
+      "Passenger record maintained on paper — no real-time tracking",
+    ],
+    digital:[
+      "Digital transfer schedule: bookings from Cloudbeds auto-populate driver's daily run sheet",
+      "Trip log: destination, purpose, mileage, fuel, time — submitted digitally per trip",
+      "Errand request form: requester, department, task, priority — assigned to driver",
+      "Vehicle inspection digital form: monthly checklist with photo, signed off by supervisor",
+    ]},
+
+  // FINANCE & IT
+  { dept:"fin", title:"Finance Manager", count:1,
+    systems:["quickbooks","cloudbeds","poster","coral","excel","google","paper"],
+    manual:[
+      "Compile monthly P&L by manually pulling data from QuickBooks, Cloudbeds and POSTER exports",
+      "Review and approve all supplier invoices in physical form before QuickBooks entry",
+      "Track unit owner monthly billing: utility charges, service fees, minibar — compiled from multiple paper sources",
+      "Monitor cash flow using manually updated Excel spreadsheet",
+      "Liaise with bank for facilities, signatories, transfers — physical visits and paper forms",
+      "Reconcile bank statements manually against QuickBooks — line by line",
+      "Prepare budget vs actual reports in Excel compiled from department heads' inputs",
+      "Manage payroll inputs: compile from Coral HR, Cloudbeds payroll data, OT sheets — all manual",
+      "Audit trail for expense claims: paper receipts, signed forms, filed in physical folders",
+      "Manage relationships with service providers: internet, scent systems, landscaping, pest control — invoice approval manual",
+    ],
+    digital:[
+      "Automated P&L: QuickBooks + Cloudbeds + POSTER data combined — live monthly view",
+      "Invoice approval workflow: supplier uploads invoice → digital approval chain → QuickBooks auto-entry",
+      "Unit owner billing dashboard: auto-calculates charges from Cloudbeds + minibar + utilities — statement generated monthly",
+      "Cash flow forecast: updated in real time from receivables, payables and bookings pipeline",
+      "Bank reconciliation: QuickBooks bank feed auto-matches transactions — exceptions only need review",
+      "Budget vs actual tracker: all dept heads input digitally → FM reviews consolidated view",
+      "Payroll input dashboard: Coral HR attendance + OT + leave deductions auto-compiled for FM approval",
+      "Service provider payment register: contract, invoice, due date, payment status — no paper folders",
+    ]},
+
+  { dept:"fin", title:"Assistant Finance Manager", count:1,
+    systems:["quickbooks","cloudbeds","poster","excel","paper"],
+    manual:[
+      "Support FM in month-end close: manually compile supporting schedules in Excel",
+      "Review daily revenue report: print from Cloudbeds, cross-check with POSTER Z-report manually",
+      "Prepare VAT/tax schedules from QuickBooks exports — manually formatted",
+      "Monitor accounts receivable aging by manually sorting QuickBooks AR report",
+      "Chase overdue invoices via email or phone — no automated follow-up system",
+      "Prepare bank payment instructions: manually typed, signed, submitted to bank physically or online",
+      "Review petty cash claims with paper receipts — stamp, sign and file",
+    ],
+    digital:[
+      "Month-end checklist: each schedule assigned to team member, tracked to completion",
+      "Daily revenue reconciliation: Cloudbeds + POSTER auto-matched — exceptions flagged",
+      "Tax schedule auto-populated from QuickBooks with correct classifications",
+      "AR aging dashboard: overdue accounts highlighted, auto-chase email triggered on due date",
+      "Payment instruction form: digital, approved by FM, submitted — bank reference saved",
+      "Petty cash digital log: claim → receipt photo → approver sign-off → QuickBooks entry",
+    ]},
+
+  { dept:"fin", title:"Accounting Assistant & Procurement", count:1,
+    systems:["quickbooks","excel","whatsapp","paper"],
+    manual:[
+      "Raise purchase orders on paper or basic template — distributed by email or physically",
+      "Receive invoices by hand from suppliers — manually sort, code and pass to FM for approval",
+      "Match invoices to purchase orders manually — check quantities and prices line by line",
+      "Maintain supplier contact list in Excel — not always current",
+      "Follow up on pending deliveries via phone or WhatsApp to suppliers",
+      "File paid invoices in physical folders by month and supplier",
+      "Compile monthly procurement spend summary from paper PO file and Excel",
+      "Manage stationery and general supply requests from all departments via WhatsApp",
+    ],
+    digital:[
+      "Digital PO system: department requests item → PO auto-generated → FM approval → supplier notified",
+      "Supplier invoice portal: suppliers submit invoices digitally → auto-coded → approval queue",
+      "3-way match automation: PO vs delivery note vs invoice — discrepancies flagged",
+      "Supplier database: contacts, payment terms, bank details, performance ratings",
+      "Pending delivery tracker: expected, received, outstanding — with supplier reminder",
+      "Procurement spend dashboard: by supplier, category, department, month",
+      "Department supply request form: logged, approved, fulfilled — no WhatsApp chaos",
+    ]},
+
+  { dept:"fin", title:"AP & AR Officer", count:1,
+    systems:["quickbooks","excel","google","paper"],
+    manual:[
+      "Accounts Payable: manually enter all supplier invoices into QuickBooks — check GL coding each time",
+      "Prepare weekly payment run in QuickBooks — print payment list, get FM/GM sign-off on paper",
+      "Submit payments via internet banking — manually key in beneficiary details each time",
+      "Reconcile supplier statements against QuickBooks AP ledger manually — email disputes",
+      "Accounts Receivable: raise invoices for corporate accounts and long-stay unit owners in QuickBooks",
+      "Distribute AR invoices by email or hand delivery — track who received what in a notebook",
+      "Chase overdue receivables: call or email each debtor individually — no automated dunning",
+      "Match incoming payments in bank statement against QuickBooks AR invoices manually",
+      "Prepare AP aging and AR aging reports from QuickBooks — format in Excel for FM",
+      "Handle credit card reconciliation: match statements to QuickBooks receipts manually",
+      "Liaise with bank on TT payments, rejected transactions, foreign exchange — phone/branch visits",
+      "Post unit owner utility charges: calculate from meter readings, raise in QuickBooks, send statement",
+    ],
+    digital:[
+      "AP automation: invoices captured digitally → GL code suggested → approval → QuickBooks auto-posted",
+      "Payment run dashboard: outstanding AP by due date → select for payment → bank batch submission",
+      "Supplier portal: beneficiary details saved once, payment instructions pre-filled",
+      "Supplier statement reconciliation: auto-matched against QuickBooks — only disputes need manual review",
+      "AR invoice generation: Cloudbeds long-stay billing auto-creates AR invoice in QuickBooks",
+      "Receivables portal: corporate clients and unit owners view their statements and pay online",
+      "Automated dunning: day 7, 14, 30 overdue → auto-reminder email with statement attached",
+      "Payment matching: bank feed auto-matches incoming payments to open AR invoices",
+      "AP/AR aging dashboards: real-time — no Excel reformatting",
+      "Credit card reconciliation: statement auto-imported → matched to QuickBooks receipts",
+      "Bank communication log: all queries, transaction references, FX rates — digital",
+      "Utility charge calculator: meter readings entered → charges computed → QuickBooks invoice auto-raised",
+    ]},
+
+  { dept:"fin", title:"Stock Controller", count:1,
+    systems:["quickbooks","excel","whatsapp","paper"],
+    manual:[
+      "Conduct daily F&B stock count in storeroom — counted manually and recorded on paper tally",
+      "Weekly housekeeping supply count: linens, amenities, kitchen supplies — paper tally per floor",
+      "Minibar stock count per room done on paper — compared to previous count manually",
+      "Receive deliveries: count items, check against paper purchase order, sign paper GRN",
+      "Record slow-moving and expired stock on paper discard form — communicate to FM verbally",
+      "Raise stock replenishment requests on paper or WhatsApp to procurement",
+      "Monthly stock valuation: count quantities, apply unit costs from Excel pricelist — time-consuming",
+      "Track F&B wastage on paper waste log per shift",
+      "Manage scent system fluid inventory: track usage, reorder from provider via phone",
+      "Manage internet/IPTV equipment inventory manually",
+    ],
+    digital:[
+      "Digital stock count forms: F&B, HK, minibar — scan or tap items, submit with timestamp",
+      "GRN digital form: delivery received → items counted → matched to PO → submitted to Accounts",
+      "Inventory management: par levels set per item → auto-reorder request when stock drops below par",
+      "Expired/damaged stock form with photo → linked to QuickBooks write-off",
+      "Monthly stock valuation auto-calculated: count quantities × unit cost from procurement master",
+      "F&B waste log: item, quantity, reason, shift — auto-calculates waste cost % for chef and FM",
+      "Service provider inventory (scents, IT equipment): usage tracker with auto-reorder alerts",
+    ]},
+
+  { dept:"fin", title:"IT Executive", count:1,
+    systems:["google","excel","whatsapp","paper"],
+    manual:[
+      "IT support requests received by phone or WhatsApp — no formal ticketing or priority system",
+      "Troubleshoot Cloudbeds, QuickBooks, POSTER, Coral issues by visiting each user's desk",
+      "Hardware inventory tracked in Excel — serial numbers, locations, warranty dates",
+      "Manage staff email accounts and system access manually — no centralised IAM",
+      "Internet provider SLA compliance monitored manually — check speed test and log issues in notebook",
+      "CCTV system maintenance: check recordings, storage capacity — paper checklist monthly",
+      "Maintain POS (POSTER) hardware and printer connectivity — issues reported via WhatsApp",
+      "Software license renewals tracked in a personal calendar or notebook",
+      "Network switch and router monitoring: manual login to check status periodically",
+    ],
+    digital:[
+      "IT helpdesk ticketing: staff submit via app → categorised → prioritised → assigned → resolved",
+      "Hardware asset register: device, serial, location, warranty, assigned user — searchable",
+      "User access management: onboarding triggers account creation across all systems; offboarding auto-revokes",
+      "Internet SLA dashboard: uptime monitoring, speed test history, incident log, provider escalation trail",
+      "CCTV health monitor: storage, camera status, retention period — digital checklist and alerts",
+      "License renewal calendar: all system licenses with expiry alerts 90 days out",
+      "Network monitoring dashboard: device status, bandwidth, alerts — no manual login required",
+      "System integration health: Cloudbeds ↔ QuickBooks ↔ POSTER ↔ Coral — sync error alerts",
+    ]},
+
+  // HOUSEKEEPING
+  { dept:"hk", title:"Housekeeping Manager", count:1,
+    systems:["cloudbeds","excel","whatsapp","paper"],
+    manual:[
+      "Compile daily housekeeping report from paper room status sheets and supervisor verbal briefs",
+      "Monitor deep clean schedule for long-stay and residential units from Excel or personal notes",
+      "Approve purchase requests for HK supplies (amenities, chemicals, linen) on paper to Procurement",
+      "Review guest complaints related to room cleanliness from FO's paper log",
+      "Prepare monthly linen replacement and amenity usage report from paper tallies",
+      "Manage relationship with laundry service provider — invoice review on paper",
+      "SOPs printed and distributed — updates communicated via WhatsApp group",
+      "Attend daily HOD meeting with handwritten or printed report",
+    ],
+    digital:[
+      "HK manager dashboard: rooms cleaned, re-cleans, deep cleans due, inspection scores, open maintenance",
+      "Long-stay deep clean scheduler: auto-alerts when unit reaches service interval",
+      "Digital purchase request routed to Procurement with item, quantity, justification — tracked",
+      "Guest room complaint log linked to room and stay record — resolution time tracked",
+      "Monthly linen and amenity consumption report auto-generated from attendant submissions",
+      "Laundry provider invoice matched against digital service log — sent to Accounts digitally",
+      "Digital SOP library: version-controlled, push updates to all staff devices instantly",
+    ]},
+
+  { dept:"hk", title:"Assistant Housekeeping Manager", count:1,
+    systems:["cloudbeds","whatsapp","paper"],
+    manual:[
+      "Inspect rooms after cleaning — mark pass/fail on paper inspection form",
+      "Distribute room assignment to attendants via printed sheet or WhatsApp",
+      "Track re-clean requests verbally and update paper room status sheet",
+      "Manage amenity and supply par stock for floors — count weekly on paper",
+      "Handle guest special requests (hypoallergenic bedding, extra pillows) verbally to attendants",
+      "Compile daily inspection scores from paper forms and report to HK Manager",
+    ],
+    digital:[
+      "Room inspection app: tap-through checklist, photo evidence, instant pass/fail with score",
+      "Digital room assignment board: drag-and-drop by room type, floor, stay type",
+      "Re-clean tracker: request → attendant alerted → re-cleaned → re-inspected — full loop",
+      "Floor supply tracker: weekly count submitted digitally, reorder triggered at par",
+      "Special request linked to room in Cloudbeds — attendant briefed before entering",
+      "Inspection score dashboard: by attendant, by floor, trend over time",
+    ]},
+
+  { dept:"hk", title:"Housekeeping Supervisor / Coordinator", count:2,
+    systems:["cloudbeds","whatsapp","paper"],
+    manual:[
+      "Coordinate daily room assignments by floor using printed room lists and WhatsApp",
+      "Receive and relay guest requests from FO via WhatsApp — no formal tracking",
+      "Physically check rooms not completed by end of shift — update Cloudbeds manually",
+      "Track long-stay room service frequency in a personal notebook",
+      "Brief attendants verbally each morning — no written record",
+      "Follow up maintenance defects reported by attendants via WhatsApp to Engineering",
+      "Check kitchen-equipped room condition on paper list — fridge, hob, microwave, utensils",
+    ],
+    digital:[
+      "Supervisor dashboard: all rooms, status (dirty/cleaning/clean/inspected), attendant assigned",
+      "Guest request Kanban: received → assigned → in progress → completed — with timestamps",
+      "Long-stay service schedule: weekly/fortnightly/monthly tasks per unit auto-loaded",
+      "Morning briefing digital board: room priorities, VIP arrivals, long-stay notes, maintenance open items",
+      "Maintenance defect relay: attendant submits → supervisor reviews → auto-assigned to Engineering",
+      "Kitchen room checklist: fridge, hob, microwave, utensils, kitchen supplies — separate from bedroom checklist",
+    ]},
+
+  { dept:"hk", title:"Room Attendant", count:14,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Paper room checklist: different versions for studio, 1BR, 2BR, 3BR — easy to miss items",
+      "Kitchen inspection on paper: fridge condition, stovetop, microwave, dishware, utensils, condiments",
+      "Fridge cleaning and defrost status written in personal notebook or left unchecked",
+      "In-room kitchen supply restocking (dish soap, sponge, dishcloth, condiments) on paper tally",
+      "Bathroom amenity count (shampoo, soap, toothbrush kit, towels) ticked on paper per room",
+      "Room amenity restocking (coffee sachets, tea, water, iron, hairdryer) on paper tally",
+      "Room condition photo taken and sent to supervisor via WhatsApp group",
+      "Lost & found item written in paper logbook: item description, room number, date found",
+      "Maintenance defect (broken fixture, leaking tap, faulty appliance) reported via WhatsApp photo",
+      "Linen count per room type written on paper tally sheet",
+      "Long-stay room service schedule tracked from paper instruction handed at shift start",
+      "Sign attendance on paper register at start and end of shift",
+      "DND rooms recorded on paper — supervisor manually tracks which rooms were skipped",
+    ],
+    digital:[
+      "Smart digital checklist auto-loads by room type: studio, 1BR, 2BR, 3BR — correct sections every time",
+      "Kitchen checklist section: fridge (clean, defrost, stocked), hob (clean, functional), microwave, utensils, condiments",
+      "Fridge clean/defrost digital log: date, condition, action taken — timestamped per room",
+      "Supply restocking form: tap items restocked → auto-alerts storeroom when quantities drop below par",
+      "One-tap room status: Dirty → Cleaning → Clean → ready for inspection",
+      "In-app photo submission: taken within app, attached to room record — no WhatsApp needed",
+      "Lost & found digital entry: photo, room number, item description, time found — searchable instantly",
+      "Maintenance defect form: photo + category (plumbing, electrical, furniture, appliance) + urgency",
+      "Digital linen submission: count per room type, total per shift — feeds into laundry and stock reports",
+      "Long-stay service task list auto-loaded based on last service date and scheduled frequency",
+      "Digital clock-in/out with floor location verification",
+      "DND status synced from Cloudbeds in real time — attendant sees DND rooms before starting floor",
+    ]},
+
+  { dept:"hk", title:"PA Attendant (Public Area)", count:8,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Hourly public area cleaning schedule on paper — tick per location per hour",
+      "Lobby, corridor, lift, pool deck, gym cleaning logged on paper round sheet",
+      "Restroom supply check (toilet paper, soap, paper towels) on paper — restock logged manually",
+      "Spill or hazard reported verbally to supervisor or via WhatsApp photo",
+      "Lost & found items from public areas logged in separate paper book",
+      "Deep clean request submitted verbally or on paper to supervisor",
+      "F&B outlet area cleaning coordination with service staff done verbally",
+      "Sign attendance on paper register",
+    ],
+    digital:[
+      "QR scan confirmation at each location: lobby, corridors, lifts, restrooms, pool, gym — timestamped",
+      "Hourly round completion record: map view shows which areas are on time, overdue or missed",
+      "Restroom supply checklist: submitted digitally per round — triggers restock alert to storeroom",
+      "Hazard/spill report form: photo, location, type of hazard, severity — instant alert to supervisor",
+      "Public area lost & found: same digital system as rooms — searchable by location and date",
+      "Deep clean request form: location, type of clean required, date needed — assigned to supervisor",
+      "F&B area handover: pre-service clean sign-off sent digitally to F&B supervisor",
+    ]},
+
+  { dept:"hk", title:"Linen Attendant", count:1,
+    systems:["paper","whatsapp"],
+    manual:[
+      "Collect soiled linen from floors — count manually per room type on paper tally",
+      "Check damaged or stained linen — log on paper discard form",
+      "Distribute clean linen to each floor — quantities noted on paper distribution sheet",
+      "Log number of wash cycles per shift in notebook",
+      "Communicate low linen stock to supervisor verbally",
+      "Coordinate with external laundry service provider: count items in/out on paper manifest",
+      "Monthly linen inventory count done manually — compared to previous count by hand",
+    ],
+    digital:[
+      "Digital linen collection count: soiled items per room type per floor — submitted per round",
+      "Damaged linen form: photo, type, quantity, action (repair/discard) — feeds monthly write-off report",
+      "Clean linen distribution log: floor, room type, quantity — receiver confirms digitally",
+      "Wash cycle counter: loads per shift, turnaround time — daily summary to HK Manager",
+      "Auto low-stock alert: when linen count drops below par → supervisor and procurement notified",
+      "Laundry provider manifest: items sent, items returned — digital sign-off both sides",
+      "Monthly linen inventory: digital count → auto-compared to previous month → variance report",
+    ]},
+
+  { dept:"hk", title:"Seamstress Attendant", count:1,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Receive repair jobs (damaged linen, uniforms) via paper request or WhatsApp",
+      "Log repair jobs in personal notebook: item, room/department, date received",
+      "No tracking of turnaround time or completion status",
+      "Communicate completion of repair verbally to supervisor",
+      "Material usage (thread, patches, buttons) not tracked — no inventory",
+    ],
+    digital:[
+      "Repair request form: item type, photo of damage, originating room or department, priority",
+      "Repair job tracker: received → in progress → completed → returned — with timestamps",
+      "Material inventory: thread, fabric, buttons — usage logged per job, reorder alerts",
+      "Completed repair notification pushed to requesting supervisor or department",
+    ]},
+
+  // MAINTENANCE / ENGINEERING
+  { dept:"eng", title:"Assistant Chief Engineer", count:1,
+    systems:["excel","whatsapp","paper"],
+    manual:[
+      "Review open maintenance work orders from paper job cards filed at engineering office",
+      "Plan preventive maintenance (PPM) schedule in Excel — update manually each month",
+      "Inspect in-room kitchen equipment (hob, fridge, microwave, extractor) on paper checklist",
+      "Manage spare parts inventory in Excel or physical stockroom with paper bin cards",
+      "Coordinate with service providers (HVAC contractor, lift company, fire safety inspector) by phone",
+      "Track energy meter readings on paper log — compile monthly consumption report manually",
+      "Prepare capex and opex maintenance budget requests in Excel for FM and GM",
+      "Review engineering staff attendance from paper sign-in sheets",
+    ],
+    digital:[
+      "Work order dashboard: open, in progress, overdue — filterable by type, floor, room",
+      "PPM planner: asset-based calendar with auto-reminders, completion tracking, overdue alerts",
+      "In-room kitchen appliance PM digital checklist per unit — service history stored per asset",
+      "Spare parts inventory: digital bin card, usage per job, auto-reorder at minimum stock level",
+      "Service provider portal: contract terms, visit schedule, service reports, invoice matching",
+      "Energy monitoring: meter reading submissions → monthly consumption dashboard by floor/room type",
+      "Budget request form: linked to asset register and PPM plan — submitted digitally to Finance",
+    ]},
+
+  { dept:"eng", title:"Maintenance Supervisor", count:1,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Receive work orders by phone from any department — log on paper job card",
+      "Assign jobs to technicians verbally or via WhatsApp",
+      "Track job progress by physically walking the floors or calling technicians",
+      "Maintain paper PPM schedule for common areas and equipment rooms",
+      "Prepare daily engineering log in notebook or Word document",
+      "Verify job completion by walking to the room to inspect",
+      "Coordinate urgent repairs with contractors by phone — no record of quote or scope",
+    ],
+    digital:[
+      "Digital work order receipt: from any department → auto-categorised by type and urgency",
+      "Technician assignment board: job card sent to technician's device — accept, update, complete",
+      "Real-time job status dashboard: open, assigned, in progress, completed — by floor and type",
+      "PPM schedule dashboard: today's tasks, overdue, upcoming — assigned to specific technician",
+      "Daily engineering log auto-compiled from completed and open jobs",
+      "Job completion with photo verification: technician submits photo of completed work",
+      "Contractor request form: scope, quoted cost, approval before work begins — digital record",
+    ]},
+
+  { dept:"eng", title:"Senior Maintenance Officer", count:1,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Complete assigned work orders — update paper job card, leave in office box",
+      "Inspect room after repair — confirm resolution on paper",
+      "Report parts used on paper — passed to supervisor for stock deduction",
+      "Handle in-room kitchen defects (hob not igniting, fridge not cooling) — log on paper",
+      "Test fire detection, emergency lighting monthly — record on paper compliance form",
+    ],
+    digital:[
+      "Work order app: receive job → update progress → complete with photo → close ticket",
+      "Parts used log: select item from digital spare parts list → stock auto-deducted",
+      "Kitchen appliance defect form: type, room, symptom, action taken, parts replaced",
+      "Compliance inspection digital form: fire system, emergency lighting — timestamped, signed",
+    ]},
+
+  { dept:"eng", title:"Maintenance Officer", count:5,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Work orders received verbally or via WhatsApp from supervisor",
+      "Complete repair and update paper job card — leave in engineering office",
+      "Parts used written on scrap paper — easy to lose before logging",
+      "No tracking of response time or average job duration",
+      "Kitchen appliance issues (fridge, microwave, hob, extractor) repaired — no service history per room",
+      "Report near-miss safety incidents verbally — rarely formally recorded",
+    ],
+    digital:[
+      "Work order on mobile device: receive, accept, update, complete — no paper",
+      "Job completion form: work done, parts used, time taken, before/after photo",
+      "Spare parts usage: tap item from list → stock deducted in real time",
+      "Response time auto-tracked: work order created → accepted → completed timestamps",
+      "Appliance service history: every job logged against room and asset — visible to next technician",
+      "Safety incident report form: type, location, immediate action — logged, escalated digitally",
+    ]},
+
+  // SECURITY
+  { dept:"sec", title:"Security Supervisor", count:2,
+    systems:["whatsapp","paper"],
+    manual:[
+      "Patrol schedule and post assignments written on paper, communicated via WhatsApp",
+      "Check patrol completion by collecting signed paper round sheets",
+      "Review incident reports written on paper — file in security logbook",
+      "Visitor logbook maintained at entrance — paper register, manually reviewed",
+      "Shift handover verbal briefing — no written record passed to next shift",
+      "CCTV review done manually when incident reported — no tagging or annotation system",
+      "Compile monthly security incident summary from paper logbook manually",
+    ],
+    digital:[
+      "Post assignment and patrol schedule digital board: visible to all security staff on duty",
+      "Patrol QR-checkpoint system: each round confirmed by scanning location tags",
+      "Incident report form: type, time, location, persons involved, action taken — digital log",
+      "Digital visitor register: name, ID number, purpose, host, time in/out — searchable",
+      "Shift handover digital checklist: open incidents, access issues, patrol status — passed to next shift",
+      "CCTV incident log: timestamp, camera reference, description — supports incident report",
+      "Monthly security analytics: incident types, locations, frequency, response time trends",
+    ]},
+
+  { dept:"sec", title:"Security Officer", count:6,
+    systems:["paper","whatsapp"],
+    manual:[
+      "Complete patrol rounds — sign paper round sheet at each checkpoint",
+      "Log incidents on paper form in security office after the fact",
+      "Manage visitor logbook at entrance — handwrite each visitor entry",
+      "Control vehicle access — manual log of plates, visitors in notebook",
+      "Receive lost & found items — log on paper, store in security office",
+      "Report shift events to supervisor verbally at end of shift",
+      "Control key issuance for back-of-house areas on paper register",
+    ],
+    digital:[
+      "QR scan patrol checkpoints: each post timestamped digitally — supervisor sees live status",
+      "Incident report submitted on phone immediately: type, photo, location, persons, actions",
+      "Digital visitor log: ID scanned or typed, host notified automatically, time in/out recorded",
+      "Vehicle access log: plate number, owner, purpose, time — searchable by Security Supervisor",
+      "Lost & found digital entry: photo, location found, condition, storage location — cross-dept searchable",
+      "Shift event log: submitted at end of shift, auto-routed to Security Supervisor and GM",
+      "Key issuance digital register: key, issued to, department, time out, time returned",
+    ]},
+
+  // FOOD & BEVERAGE
+  { dept:"fb", title:"Assistant Outlet Manager", count:1,
+    systems:["poster","cloudbeds","google","excel","whatsapp","paper"],
+    manual:[
+      "Compile daily F&B revenue report manually from POSTER POS Z-report — type into Google Sheet",
+      "Reconcile cash, credit card and room charge payments manually against POSTER total",
+      "Staff scheduling on Excel or paper — changes via WhatsApp",
+      "Review mise en place and service readiness by walking the floor each shift",
+      "Handle guest complaints verbally — resolution not formally logged",
+      "Coordinate in-room dining orders between FO and kitchen via phone or WhatsApp",
+      "Monitor table reservations in POSTER or a paper booking sheet",
+      "Review staff tip distribution on paper at end of each shift",
+    ],
+    digital:[
+      "F&B daily revenue dashboard: POSTER auto-exports to dashboard — no retyping",
+      "Payment reconciliation: POSTER totals vs actual — cash counted, card verified, room charges matched to Cloudbeds",
+      "Digital staff scheduling: shifts, sections, roles — labour cost vs revenue visible",
+      "Pre-shift digital readiness checklist: tables, side stations, specials board — submitted by supervisor",
+      "Guest complaint log: raised at table or front → assigned → resolved → guest notified",
+      "In-room dining workflow: FO order → kitchen display (POSTER KDS) → dispatch → delivery confirmed",
+      "Reservation management in POSTER: table, time, covers, special notes — linked to guest profile",
+    ]},
+
+  { dept:"fb", title:"Senior Bartender", count:1,
+    systems:["poster","paper","whatsapp"],
+    manual:[
+      "Daily bar stock count on paper — compare to previous count by hand",
+      "Wastage (breakage, spills, over-pour) logged on paper waste sheet",
+      "Requisition for bar stock written on paper or WhatsApp to storeroom",
+      "Recipe costing in personal notebook — not linked to POSTER menu pricing",
+      "Cash float counted and logged on paper at shift start and end",
+      "Daily specials written on whiteboard — not tracked digitally",
+    ],
+    digital:[
+      "Bar stock count form: each shift, submitted digitally — variance from previous count auto-highlighted",
+      "Wastage log in POSTER: select item, quantity, reason — feeds food cost report automatically",
+      "Bar requisition form: items, quantity, urgency — sent digitally to storeroom, tracked to fulfilment",
+      "Recipe library in POSTER: standard pours, costs, selling price, margin — updated centrally",
+      "Float reconciliation: open/close count submitted digitally — discrepancies flagged to AOM",
+      "Daily specials board: entered in POSTER → visible on KDS and in digital menu",
+    ]},
+
+  { dept:"fb", title:"Bartender", count:1,
+    systems:["poster","whatsapp","paper"],
+    manual:[
+      "Take drink orders manually — enter into POSTER POS",
+      "Reconcile cash tips at end of shift on paper",
+      "Check bar mise en place on paper checklist at start of shift",
+      "Communicate low stock to senior bartender verbally or via WhatsApp",
+    ],
+    digital:[
+      "Orders entered in POSTER — auto-routed to bar printer/display",
+      "Tip record submitted digitally per shift — shared with AOM",
+      "Bar mise en place digital checklist: submitted at shift start",
+      "Low stock alert: select item in app → triggers notification to Senior Bartender",
+    ]},
+
+  { dept:"fb", title:"Waitress / Waiter", count:6,
+    systems:["poster","paper","whatsapp"],
+    manual:[
+      "Take table orders on paper notepad — walk to kitchen or bar to pass ticket",
+      "Enter orders into POSTER POS at fixed terminal — not tableside",
+      "Carry paper bill to guest — manually tally total, calculate change",
+      "Guest dietary and allergy notes written on order pad — may not reach kitchen",
+      "In-room dining orders received from FO by phone — written on paper, relayed to kitchen",
+      "Pre-shift mise en place checked on paper list",
+      "Feedback from guests received verbally — not recorded",
+    ],
+    digital:[
+      "Handheld ordering device: order taken tableside in POSTER → auto-fires to kitchen display and bar",
+      "Digital bill: printed or QR code on table — split payment, room charge, card all in POSTER",
+      "Allergy/dietary flag on digital order ticket: highlighted in red on kitchen display",
+      "In-room dining digital order: FO inputs in system → POSTER KDS → waiter dispatches with timer",
+      "Pre-shift mise en place digital checklist: station assigned, items checked, submitted to AOM",
+      "Post-meal feedback QR on receipt: guest scans → submits rating → AOM and FOM notified on low score",
+    ]},
+
+  { dept:"fb", title:"Food Runner", count:1,
+    systems:["poster","paper"],
+    manual:[
+      "Receive paper ticket from kitchen — identify table and deliver",
+      "No tracking of delivery time from kitchen to table",
+      "Communicate course timing to waiter verbally",
+      "Report kitchen display issues to supervisor verbally",
+    ],
+    digital:[
+      "POSTER KDS: food runner sees order on kitchen display → confirm delivery → table status updated",
+      "Delivery time auto-tracked: fired → picked up → delivered",
+      "Course timing visible on handheld: next course ready alerts waiter",
+    ]},
+
+  // HUMAN RESOURCES
+  { dept:"hr", title:"HR & Admin Manager", count:1,
+    systems:["coral","excel","google","whatsapp","paper"],
+    manual:[
+      "Attendance compiled from paper sign-in sheets per department — manually entered into Excel",
+      "Leave applications received on paper — approved by line manager signature, filed in HR folder",
+      "Employment contracts printed, signed, scanned and filed physically",
+      "Onboarding process managed on paper checklists — no tracking of completion per new hire",
+      "Monthly payroll inputs compiled from paper OT sheets, paper leave records, and Coral HR",
+      "Disciplinary process tracked in a physical file per staff member",
+      "Staff uniform and locker assignment logged on paper",
+      "Work permit and visa expiry dates tracked in Excel — manual follow-up",
+      "Training programme communicated via printed schedule or WhatsApp",
+      "Service provider contracts (cleaning chemicals, uniforms, pest control) managed in physical folder",
+    ],
+    digital:[
+      "Attendance dashboard: Coral HR integration per department — late, absent, OT auto-flagged",
+      "Digital leave management: staff apply in Coral → line manager approves → balance deducted automatically",
+      "Digital contract signing: e-sign on tablet — filed in digital HR profile automatically",
+      "Onboarding digital workflow: each new hire has a checklist — IT access, uniform, training, orientation",
+      "Payroll input dashboard: Coral attendance + OT + leave deductions auto-compiled → FM review",
+      "Disciplinary case tracker: infraction → notice → response → outcome → appeal — full digital trail",
+      "Uniform and locker register: issued, returned, condition — digital log per staff",
+      "Work permit/visa expiry tracker: auto-alert 90/60/30 days before expiry → HR and GM notified",
+      "Training calendar: sessions scheduled, attendance tracked, completion certificates issued digitally",
+      "Service provider register: contracts, renewal dates, SLAs, performance notes — no paper folders",
+    ]},
+
+  { dept:"hr", title:"Talent Acquisition Specialist", count:1,
+    systems:["coral","excel","google","whatsapp","paper"],
+    manual:[
+      "Receive vacancy request via email or WhatsApp from line manager — no standard requisition form",
+      "Post jobs on job boards manually — different logins per platform",
+      "Screen CVs received by email — stored in personal folder or email inbox",
+      "Schedule interviews via email/phone — calendar coordination manual and time-consuming",
+      "Collect reference checks by phone — notes written on paper",
+      "Offer letter prepared in Word — printed, signed, scanned, emailed",
+      "Track candidate pipeline in a personal Excel spreadsheet",
+      "Conduct onboarding paperwork manually — collect physical copies of IDs, certificates",
+    ],
+    digital:[
+      "Job requisition form: line manager submits digitally → HR Manager approves → vacancy auto-posted",
+      "Centralised ATS (applicant tracking): all CVs, interview notes, status — one place",
+      "Interview scheduling: calendar invite sent automatically, reminders to candidate and panel",
+      "Digital reference check form: sent to referee → completed online → stored on candidate record",
+      "Offer letter generated from template → e-signed → auto-filed in Coral HR profile",
+      "Onboarding document collection: candidate submits ID and certificates via secure digital portal",
+      "Recruitment analytics: time-to-hire, source of hire, offer acceptance rate — monthly report",
+    ]},
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let activeDept = "all";
+let activeView = "both";
+let searchQ = "";
+const openStates = {};
+
+// ─── Init stats ───────────────────────────────────────────────────────────────
+document.getElementById("stat-staff").textContent = ALL_ROLES.reduce((a,r)=>a+r.count,0);
+document.getElementById("stat-manual").textContent = ALL_ROLES.reduce((a,r)=>a+r.manual.length,0);
+document.getElementById("stat-digital").textContent = ALL_ROLES.reduce((a,r)=>a+r.digital.length,0);
+
+// ─── Dept tabs ────────────────────────────────────────────────────────────────
+function buildTabs() {
+  const wrap = document.getElementById("deptTabs");
+  const tabs = [["all","All departments","#26215C"], ...DEPT_ORDER.map(d=>[d,DEPT_META[d].label,DEPT_META[d].color])];
+  tabs.forEach(([key,label,col])=>{
+    const btn = document.createElement("button");
+    btn.className = "dtab" + (key===activeDept?" active":"");
+    btn.textContent = label;
+    if(key===activeDept){ btn.style.background=col; btn.style.borderColor=col; }
+    btn.onclick = ()=>{ activeDept=key; buildTabs(); render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+// ─── Toggle role ─────────────────────────────────────────────────────────────
+function toggleRole(id) {
+  openStates[id] = !openStates[id];
+  const body = document.getElementById("body-"+id);
+  const chev = document.getElementById("chev-"+id);
+  if(body){ body.classList.toggle("open", openStates[id]); }
+  if(chev){ chev.classList.toggle("open", openStates[id]); }
+}
+
+function expandAll() {
+  document.querySelectorAll(".role-body").forEach(b=>b.classList.add("open"));
+  document.querySelectorAll(".chevron").forEach(c=>c.classList.add("open"));
+  ALL_ROLES.forEach((_,i)=>openStates[i]=true);
+}
+function collapseAll() {
+  document.querySelectorAll(".role-body").forEach(b=>b.classList.remove("open"));
+  document.querySelectorAll(".chevron").forEach(c=>c.classList.remove("open"));
+  ALL_ROLES.forEach((_,i)=>openStates[i]=false);
+}
+function clearSearch() {
+  document.getElementById("searchInput").value="";
+  searchQ="";
+  render();
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function render() {
+  const q = searchQ.toLowerCase();
+  const filtered = ALL_ROLES.filter((r,ri)=>{
+    const deptOk = activeDept==="all" || r.dept===activeDept;
+    if(!deptOk) return false;
+    if(!q) return true;
+    return r.title.toLowerCase().includes(q) ||
+      r.manual.some(t=>t.toLowerCase().includes(q)) ||
+      r.digital.some(t=>t.toLowerCase().includes(q)) ||
+      r.systems.some(s=>SYSTEMS[s]&&SYSTEMS[s].label.toLowerCase().includes(q));
+  });
+
+  const grouped = {};
+  DEPT_ORDER.forEach(d=>grouped[d]=[]);
+  filtered.forEach((r,origIdx)=>{
+    const idx = ALL_ROLES.indexOf(r);
+    grouped[r.dept].push({role:r, idx});
+  });
+
+  const main = document.getElementById("main");
+  let html = "";
+
+  let anyResults = false;
+  DEPT_ORDER.forEach(deptKey=>{
+    const roles = grouped[deptKey];
+    if(!roles.length) return;
+    anyResults = true;
+    const meta = DEPT_META[deptKey];
+    html += `<div class="dept-label">
+      <span class="dept-dot" style="background:${meta.color}"></span>
+      ${meta.label}
+      <span style="font-size:11px;color:#aaa;font-weight:400">— ${roles.length} role${roles.length>1?'s':''}</span>
+    </div>`;
+
+    roles.forEach(({role, idx})=>{
+      const isOpen = !!openStates[idx];
+      const sysHtml = role.systems.slice(0,4).map(s=>`
+        <span class="sys-badge" style="background:${SYSTEMS[s].bg};color:${SYSTEMS[s].color};border-color:${SYSTEMS[s].color}40">${SYSTEMS[s].label}</span>
+      `).join("") + (role.systems.length>4?`<span class="more-badge">+${role.systems.length-4}</span>`:"");
+
+      const manualItems = role.manual.map(t=>`
+        <div class="task-item manual"><i class="ti ti-point"></i>${escHtml(t)}</div>
+      `).join("");
+      const digitalItems = role.digital.map(t=>`
+        <div class="task-item digital"><i class="ti ti-check"></i>${escHtml(t)}</div>
+      `).join("");
+
+      const fullSysBadges = role.systems.map(s=>`
+        <span class="sys-full-badge" style="background:${SYSTEMS[s].bg};color:${SYSTEMS[s].color};border-color:${SYSTEMS[s].color}40">${SYSTEMS[s].label}</span>
+      `).join("");
+
+      const colClass = activeView==="both"?"both":"single";
+      const showManual = activeView==="both"||activeView==="manual";
+      const showDigital = activeView==="both"||activeView==="digital";
+
+      html += `
+      <div class="role-card">
+        <div class="role-header" onclick="toggleRole(${idx})">
+          <div class="role-icon" style="background:${meta.bg}">
+            <i class="ti ti-user" style="color:${meta.color}"></i>
+          </div>
+          <div class="role-title">
+            <strong>${escHtml(role.title)}</strong>
+            <span>${role.count>1?role.count+' staff':'1 staff'} &middot; ${role.manual.length} manual tasks &middot; ${role.digital.length} digital features</span>
+          </div>
+          <div class="sys-badges">${sysHtml}</div>
+          <i class="ti ti-chevron-down chevron${isOpen?' open':''}" id="chev-${idx}"></i>
+        </div>
+        <div class="role-body${isOpen?' open':''}" id="body-${idx}">
+          <div class="sys-section">
+            <div class="section-label sys-lbl"><i class="ti ti-apps" style="font-size:12px"></i> Current systems in use</div>
+            <div class="sys-list">${fullSysBadges}</div>
+          </div>
+          <div class="task-cols ${colClass}">
+            ${showManual?`
+            <div class="task-col manual-col">
+              <div class="section-label manual-lbl"><i class="ti ti-file-text" style="font-size:12px"></i> Manual / paper tasks today</div>
+              <div class="task-list">${manualItems}</div>
+            </div>`:""}
+            ${showDigital?`
+            <div class="task-col">
+              <div class="section-label digital-lbl"><i class="ti ti-device-mobile" style="font-size:12px"></i> Dashboard digital features</div>
+              <div class="task-list">${digitalItems}</div>
+            </div>`:""}
+          </div>
+          <div class="action-row">
+            <span style="font-size:11px;color:#aaa;flex:1">Click headers to expand &middot; Use filter above to focus</span>
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+
+  if(!anyResults) {
+    html = `<div class="empty"><i class="ti ti-search" style="font-size:24px;display:block;margin-bottom:8px"></i>No roles match your search.</div>`;
+  }
+  main.innerHTML = html;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ─── Event listeners ──────────────────────────────────────────────────────────
+document.getElementById("searchInput").addEventListener("input", e=>{
+  searchQ = e.target.value;
+  render();
+});
+document.getElementById("viewSelect").addEventListener("change", e=>{
+  activeView = e.target.value;
+  render();
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+buildTabs();
+render();
+</script>
+</body>
+</html>
